@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Genome · 内容基因组系统</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --bg:#0B0D0C; --bg2:#13161A; --bg3:#1A1E22;
+  --line:#262B30; --line2:#363C42;
+  --text:#E8ECEE; --muted:#8A9199; --dim:#5B6168;
+  --lime:#C4F25C; --ice:#7DD3FC; --pink:#F472B6; --amber:#FBBF24;
+  --serif: ui-serif, "Songti SC", "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+}
+html,body{ background:var(--bg); color:var(--text); font-family:var(--sans); font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+a{ color:inherit; text-decoration:none; }
+
+/* ===== TOP NAV ===== */
+.nav{ position:sticky; top:0; z-index:50; background:rgba(11,13,12,.85); backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+.nav-inner{ max-width:1400px; margin:0 auto; padding:14px 32px; display:flex; align-items:center; gap:32px; }
+.brand{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+.brand .dot{ width:10px; height:10px; border-radius:50%; background:var(--lime); box-shadow:0 0 12px var(--lime); animation:pulse 2s infinite; }
+@keyframes pulse{ 50%{ opacity:.4; } }
+.nav ul{ display:flex; gap:22px; list-style:none; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); flex:1; }
+.nav ul a{ cursor:pointer; padding:6px 0; border-bottom:1px solid transparent; transition:.2s; }
+.nav ul a:hover, .nav ul a.active{ color:var(--lime); border-color:var(--lime); }
+.nav-cta{ display:flex; gap:10px; }
+.btn{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; padding:8px 14px; border:1px solid var(--line2); border-radius:4px; cursor:pointer; background:transparent; color:var(--text); transition:.2s; }
+.btn:hover{ border-color:var(--lime); color:var(--lime); }
+.btn.primary{ background:var(--lime); border-color:var(--lime); color:#000; font-weight:600; }
+.btn.primary:hover{ background:#D5FF7E; }
+
+/* ===== HERO ===== */
+.hero{ position:relative; padding:80px 32px 100px; max-width:1400px; margin:0 auto; overflow:hidden; }
+.hero::before{ content:""; position:absolute; top:-100px; left:-100px; width:600px; height:600px; background:radial-gradient(circle,rgba(196,242,92,.12),transparent 60%); pointer-events:none; }
+.hero::after{ content:""; position:absolute; top:-50px; right:-100px; width:500px; height:500px; background:radial-gradient(circle,rgba(125,211,252,.1),transparent 60%); pointer-events:none; }
+.hero-tag{ font-family:var(--mono); font-size:11px; letter-spacing:.16em; color:var(--lime); text-transform:uppercase; margin-bottom:24px; }
+.hero h1{ font-family:var(--serif); font-size:88px; line-height:1; font-weight:400; letter-spacing:-.02em; margin-bottom:28px; }
+.hero h1 em{ color:var(--lime); font-style:italic; }
+.hero p.lead{ font-size:19px; color:var(--muted); max-width:680px; margin-bottom:48px; line-height:1.7; }
+.hero-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; max-width:920px; }
+.hero-stat{ background:var(--bg2); padding:24px; }
+.hero-stat .v{ font-family:var(--serif); font-size:42px; color:var(--lime); line-height:1; margin-bottom:8px; }
+.hero-stat .l{ font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.hero-stat:nth-child(2) .v{ color:var(--ice); }
+.hero-stat:nth-child(3) .v{ color:var(--pink); }
+.hero-stat:nth-child(4) .v{ color:var(--amber); }
+
+/* ===== SECTION ===== */
+section{ max-width:1400px; margin:0 auto; padding:80px 32px; border-top:1px solid var(--line); }
+.section-head{ display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:48px; gap:32px; flex-wrap:wrap; }
+.section-head h2{ font-family:var(--serif); font-size:56px; line-height:1; font-weight:400; letter-spacing:-.01em; }
+.section-head h2 em{ color:var(--lime); font-style:italic; }
+.section-head .meta{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; color:var(--muted); text-transform:uppercase; text-align:right; }
+.section-head .meta b{ color:var(--lime); }
+
+/* ===== PIPELINE ===== */
+.pipeline{ display:grid; grid-template-columns:repeat(7,1fr); gap:12px; position:relative; }
+.pipe-card{ background:var(--bg2); border:1px solid var(--line); border-radius:8px; padding:18px; cursor:pointer; transition:.25s; position:relative; }
+.pipe-card:hover{ transform:translateY(-3px); border-color:var(--lime); }
+.pipe-card.active{ border-color:var(--lime); background:#1a1f17; box-shadow:0 0 0 1px var(--lime); }
+.pipe-num{ font-family:var(--mono); font-size:10px; color:var(--lime); letter-spacing:.1em; margin-bottom:10px; }
+.pipe-name{ font-family:var(--serif); font-size:18px; line-height:1.2; margin-bottom:8px; }
+.pipe-desc{ font-size:11px; color:var(--muted); line-height:1.5; }
+.pipe-card::after{ content:"→"; position:absolute; right:-14px; top:50%; transform:translateY(-50%); color:var(--line2); font-size:14px; z-index:1; }
+.pipe-card:last-child::after{ display:none; }
+
+/* ===== AGENT PANEL ===== */
+.agent{ background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:36px; margin-top:32px; min-height:520px; }
+.agent-head{ display:flex; align-items:center; gap:16px; padding-bottom:24px; border-bottom:1px solid var(--line); margin-bottom:28px; }
+.agent-head .tag{ font-family:var(--mono); font-size:11px; padding:4px 10px; border:1px solid var(--lime); color:var(--lime); border-radius:4px; }
+.agent-head h3{ font-family:var(--serif); font-size:36px; font-weight:400; }
+.agent-head .status{ margin-left:auto; font-family:var(--mono); font-size:11px; color:var(--muted); }
+.agent-head .status b{ color:var(--lime); }
+.agent-body{ display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+.agent-body h4{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:14px; }
+
+/* ===== AGENT 1 — Sources ===== */
+.src-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.src-card{ background:var(--bg3); border:1px solid var(--line); border-radius:6px; padding:14px; }
+.src-card .top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.src-card .name{ font-size:13px; font-weight:600; }
+.src-card .cnt{ font-family:var(--mono); font-size:11px; color:var(--lime); }
+.src-card .bar{ height:4px; background:var(--line); border-radius:2px; overflow:hidden; }
+.src-card .bar i{ display:block; height:100%; background:var(--lime); border-radius:2px; }
+
+/* ===== AGENT 2 — Radar ===== */
+.radar-wrap{ display:flex; justify-content:center; align-items:center; min-height:340px; }
+.radar-legend{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+.radar-legend .item{ font-family:var(--mono); font-size:11px; color:var(--muted); display:flex; justify-content:space-between; padding:6px 10px; background:var(--bg3); border-radius:4px; }
+.radar-legend .item b{ color:var(--lime); }
+.quote-list .q{ background:var(--bg3); border-left:3px solid var(--lime); padding:12px 16px; margin-bottom:10px; font-family:var(--serif); font-size:15px; font-style:italic; color:var(--text); }
+.quote-list .q small{ display:block; font-style:normal; font-family:var(--mono); font-size:10px; color:var(--dim); margin-top:6px; letter-spacing:.05em; }
+
+/* ===== AGENT 3 — Timeline ===== */
+.timeline{ position:relative; padding:20px 0; }
+.timeline .axis{ position:relative; height:2px; background:var(--line); margin:60px 0; }
+.timeline .year{ position:absolute; top:14px; font-family:var(--mono); font-size:10px; color:var(--dim); transform:translateX(-50%); }
+.timeline .bubble{ position:absolute; top:-14px; transform:translateX(-50%); width:28px; height:28px; border-radius:50%; cursor:pointer; transition:.2s; }
+.timeline .bubble:hover{ transform:translateX(-50%) scale(1.3); }
+.timeline .bubble.lime{ background:var(--lime); box-shadow:0 0 10px var(--lime); }
+.timeline .bubble.ice{ background:var(--ice); box-shadow:0 0 10px var(--ice); }
+.timeline .bubble.pink{ background:var(--pink); box-shadow:0 0 10px var(--pink); }
+.timeline .label{ position:absolute; top:-44px; transform:translateX(-50%); font-family:var(--mono); font-size:10px; white-space:nowrap; }
+.archaeo-list .row{ display:grid; grid-template-columns:1fr 80px 80px; gap:16px; padding:10px 0; border-bottom:1px solid var(--line); align-items:center; }
+.archaeo-list .row .t{ font-size:13px; }
+.archaeo-list .row .score{ font-family:var(--mono); font-size:13px; text-align:right; color:var(--lime); }
+.archaeo-list .row .life{ font-family:var(--mono); font-size:11px; text-align:right; color:var(--muted); }
+
+/* ===== AGENT 4 — Evolution ===== */
+.evo-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+.evo-col{ background:var(--bg3); border:1px solid var(--line); border-radius:8px; padding:18px; }
+.evo-col h5{ font-family:var(--mono); font-size:11px; letter-spacing:.1em; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--line); }
+.evo-col.persist h5{ color:var(--lime); }
+.evo-col.dead h5{ color:#777; text-decoration:line-through; }
+.evo-col.revive h5{ color:var(--ice); }
+.evo-col .item{ font-size:12px; margin-bottom:10px; padding:8px 10px; background:var(--bg2); border-radius:4px; }
+.evo-col .item .name{ font-weight:600; margin-bottom:4px; }
+.evo-col .item .desc{ color:var(--muted); font-size:11px; line-height:1.5; }
+
+/* ===== AGENT 5 — Opportunity ===== */
+.opp-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.opp-card{ background:var(--bg3); border:1px solid var(--line); border-radius:8px; padding:20px; transition:.2s; cursor:pointer; }
+.opp-card:hover{ border-color:var(--lime); transform:translateY(-2px); }
+.opp-card .rank{ font-family:var(--mono); font-size:10px; color:var(--lime); letter-spacing:.1em; margin-bottom:10px; }
+.opp-card h4{ font-family:var(--serif); font-size:20px; line-height:1.25; margin-bottom:12px; color:var(--text); }
+.opp-card .why{ font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.6; }
+.opp-card .kpi{ display:grid; grid-template-columns:1fr 1fr; gap:6px; font-family:var(--mono); font-size:10px; }
+.opp-card .kpi span{ background:var(--bg2); padding:6px 8px; border-radius:4px; color:var(--muted); }
+.opp-card .kpi b{ color:var(--lime); }
+.opp-card .meta{ display:flex; gap:6px; margin-top:12px; flex-wrap:wrap; }
+.opp-card .meta i{ font-style:normal; font-family:var(--mono); font-size:10px; padding:3px 7px; background:#252a30; border-radius:3px; color:var(--ice); }
+
+/* ===== AGENT 6 — Creator ===== */
+.tabs{ display:flex; gap:2px; margin-bottom:18px; }
+.tabs button{ flex:1; background:var(--bg3); border:1px solid var(--line); padding:12px; cursor:pointer; color:var(--muted); font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; transition:.2s; }
+.tabs button.active{ background:var(--lime); color:#000; border-color:var(--lime); }
+.draft{ background:var(--bg3); border:1px solid var(--line); border-radius:8px; padding:24px; min-height:380px; }
+.draft .meta{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.08em; margin-bottom:14px; }
+.draft h4{ font-family:var(--serif); font-size:24px; line-height:1.3; margin-bottom:16px; }
+.draft p{ font-size:14px; line-height:1.85; color:#D0D5D9; margin-bottom:12px; }
+.draft .hi{ background:rgba(196,242,92,.12); color:var(--lime); padding:1px 4px; border-radius:2px; }
+.genome-badges{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:16px; border-top:1px dashed var(--line); }
+.genome-badges span{ font-family:var(--mono); font-size:10px; padding:4px 10px; border:1px solid var(--lime); color:var(--lime); border-radius:99px; }
+
+/* ===== AGENT 7 — Forecast ===== */
+.forecast-grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.kpi-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.kpi-cell{ background:var(--bg3); border:1px solid var(--line); border-radius:6px; padding:16px; }
+.kpi-cell .l{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
+.kpi-cell .v{ font-family:var(--serif); font-size:34px; color:var(--lime); line-height:1; }
+.kpi-cell .r{ font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:4px; }
+.kpi-cell .v.ice{ color:var(--ice); }
+.kpi-cell .v.pink{ color:var(--pink); }
+.kpi-cell .v.amber{ color:var(--amber); }
+.quality-wrap{ display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; }
+
+/* ===== FINAL REPORT ===== */
+.report{ background:linear-gradient(180deg,#0F1311,#0B0D0C); border:1px solid var(--lime); border-radius:12px; padding:48px; margin-top:48px; position:relative; overflow:hidden; }
+.report::before{ content:""; position:absolute; top:-200px; right:-200px; width:500px; height:500px; background:radial-gradient(circle,rgba(196,242,92,.15),transparent 60%); }
+.report-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:32px; position:relative; }
+.report-head h2{ font-family:var(--serif); font-size:48px; }
+.report-head .stamp{ font-family:var(--mono); font-size:10px; color:var(--lime); text-align:right; letter-spacing:.1em; }
+.report-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.report-cell{ background:var(--bg2); padding:20px; }
+.report-cell .l{ font-family:var(--mono); font-size:10px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; margin-bottom:8px; }
+.report-cell .v{ font-family:var(--serif); font-size:26px; color:var(--text); line-height:1.2; }
+.report-cell .v.lime{ color:var(--lime); }
+.report-conclusion{ margin-top:32px; padding:24px; background:var(--bg2); border-left:3px solid var(--lime); font-family:var(--serif); font-size:18px; line-height:1.7; }
+
+/* ===== FOOTER ===== */
+footer{ max-width:1400px; margin:0 auto; padding:48px 32px; border-top:1px solid var(--line); display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color:var(--dim); letter-spacing:.08em; text-transform:uppercase; }
+
+/* responsive */
+@media (max-width:1100px){
+  .pipeline{ grid-template-columns:repeat(4,1fr); }
+  .pipe-card::after{ display:none; }
+  .agent-body, .forecast-grid{ grid-template-columns:1fr; }
+  .evo-grid, .opp-grid{ grid-template-columns:1fr; }
+  .report-grid{ grid-template-columns:1fr 1fr; }
+}
+@media (max-width:680px){
+  .hero h1{ font-size:48px; } .section-head h2{ font-size:36px; }
+  .pipeline{ grid-template-columns:repeat(2,1fr); }
+  .hero-stats{ grid-template-columns:1fr 1fr; }
+}
+
+@media print{ .nav,.btn{ display:none !important; } body{ background:#fff; color:#000; } section{ break-inside:avoid; } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="dot"></span><span>Content Genome <span style="color:var(--lime)">/</span> v2026.06</span></div>
+    <ul>
+      <li><a data-nav="hero" class="active">概览</a></li>
+      <li><a data-nav="pipeline">Pipeline</a></li>
+      <li><a data-nav="agent">7 Agents</a></li>
+      <li><a data-nav="report">Final Report</a></li>
+    </ul>
+    <div class="nav-cta">
+      <button class="btn" id="autoBtn">▶ 自动演示</button>
+      <button class="btn primary" onclick="window.print()">↓ 导出报告</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="hero">
+  <div class="hero-tag">▎ WORKBUDDY × MULTI-AGENT × CREATOR OS</div>
+  <h1>把过去的每一篇内容,<br>都变成<em>未来的复利。</em></h1>
+  <p class="lead">Content Genome 不是帮你写内容,而是先读懂你过去三年的全部作品,提取语言风格、叙事结构、情绪节奏与价值观,再结合全网话题考古与趋势演化,告诉你下一篇该写什么 —— 并预测它会被多少人看见。</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="v">7</div><div class="l">AI Agents</div></div>
+    <div class="hero-stat"><div class="v">412</div><div class="l">Historical Posts</div></div>
+    <div class="hero-stat"><div class="v">10y</div><div class="l">Web Archaeology</div></div>
+    <div class="hero-stat"><div class="v">1</div><div class="l">Shared Knowledge Base</div></div>
+  </div>
+</header>
+
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="section-head">
+    <h2>七位<em>Agent</em>,一条流水线</h2>
+    <div class="meta">SHARED KNOWLEDGE BASE · <b>LIVE</b><br>每一篇新内容都会让基因库自动进化</div>
+  </div>
+  <div class="pipeline" id="pipeline"></div>
+</section>
+
+<!-- AGENT DETAIL -->
+<section id="agent">
+  <div class="section-head">
+    <h2>Agent <em>详情</em></h2>
+    <div class="meta">点击上方流水线节点切换 · 或按 <b>▶ 自动演示</b></div>
+  </div>
+  <div class="agent" id="agentPanel"></div>
+</section>
+
+<!-- FINAL REPORT -->
+<section id="report">
+  <div class="section-head">
+    <h2>Content <em>Genome</em> Report</h2>
+    <div class="meta">CREATOR · 林晓 (LIN-X) <br>GENERATED · 2026-06-29 16:24</div>
+  </div>
+  <div class="report">
+    <div class="report-head">
+      <h2>FINAL · 内容基因画像 & 创作机会图</h2>
+      <div class="stamp">REPORT ID · CG-2026-LX-0629<br>CONFIDENCE · 92.6%</div>
+    </div>
+    <div class="report-grid">
+      <div class="report-cell"><div class="l">① 内容基因画像</div><div class="v lime">理性叙事 × 反共识 × 数据驱动</div></div>
+      <div class="report-cell"><div class="l">② 历史考古发现</div><div class="v">10 大长生命周期话题</div></div>
+      <div class="report-cell"><div class="l">③ 长期有效规律</div><div class="v lime">"反共识开头" × 18 项</div></div>
+      <div class="report-cell"><div class="l">④ 已失效规律</div><div class="v">10w+ 痛点标题 / 焦虑钩子</div></div>
+      <div class="report-cell"><div class="l">⑤ 新机会地图</div><div class="v lime">未来 12 个月 · 6 个高潜选题</div></div>
+      <div class="report-cell"><div class="l">⑥ 推荐主题 TOP1</div><div class="v">35 岁不是危机,是清算日</div></div>
+      <div class="report-cell"><div class="l">⑦ AI 生成版本</div><div class="v lime">3 个平台 × 3 套草稿</div></div>
+      <div class="report-cell"><div class="l">⑧ 预期传播</div><div class="v">阅读 P50 · 86K · 生命周期 47天</div></div>
+    </div>
+    <div class="report-conclusion">
+      "林晓的基因关键词是<b style="color:var(--lime)">理性</b>、<b style="color:var(--lime)">反共识</b>、<b style="color:var(--lime)">数据驱动</b>。下一阶段最值得创作的方向不是追新热点,而是用她已有的语言体系重新打开三个正在复活的旧话题: <em>FIRE 财务自由的中国版本</em>、<em>超级个体的天花板</em>、<em>35 岁清算论</em>。预期单篇阅读中位数 86K,长尾生命周期 47 天,显著高于平台均值 (12K / 5 天)。"
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>CONTENT GENOME · A WORKBUDDY DEMO</div>
+  <div>BUILT FOR 黑客松 · 内容创作系统 · 2026</div>
+</footer>
+
+<script>
+/* ============= DATA ============= */
+const DATA = {
+  pipeline: [
+    {n:"01", name:"Content Collector",   desc:"7 大平台素材库统一索引"},
+    {n:"02", name:"Genome Extraction",   desc:"叙事 / 情绪 / 标题 / 金句基因"},
+    {n:"03", name:"Content Archaeology", desc:"全网话题历史考古 10 年"},
+    {n:"04", name:"Pattern Evolution",   desc:"持续 / 失效 / 重生 三向分析"},
+    {n:"05", name:"Opportunity Discovery",desc:"未来 12 个月机会地图"},
+    {n:"06", name:"Content Creator",     desc:"按基因生成多版本草稿"},
+    {n:"07", name:"Impact Simulation",   desc:"阅读 / 互动 / 长尾预测"}
+  ],
+  sources: [
+    {name:"公众号",   cnt:142, pct:88}, {name:"小红书", cnt:96, pct:70},
+    {name:"知乎",     cnt:64,  pct:55}, {name:"微博",   cnt:52, pct:48},
+    {name:"播客脚本", cnt:28,  pct:32}, {name:"视频脚本", cnt:21, pct:26},
+    {name:"评论区",   cnt:9,   pct:14}, {name:"长文章", cnt:0,  pct:0 }
+  ],
+  radar: [
+    {a:"语言风格 Voice",       v:0.86}, {a:"叙事结构 Narrative",  v:0.74},
+    {a:"情绪曲线 Emotion",     v:0.62}, {a:"标题钩子 Hook",       v:0.81},
+    {a:"金句密度 Punchline",  v:0.69}, {a:"价值观 Values",       v:0.92},
+    {a:"封面风格 Cover",       v:0.55}, {a:"发布时机 Timing",     v:0.71}
+  ],
+  quotes: [
+    {t:"真正的自由不是不上班,而是上不上班都不焦虑。", from:"《35 岁清算日》·公众号·2025.04"},
+    {t:"超级个体不是一个人,是一个人用三套系统打十个人的仗。", from:"《超级个体白皮书》·知乎·2024.11"},
+    {t:"远程工作没有杀死办公室,杀死的是无效会议。", from:"《数字游民两年实录》·小红书·2023.08"}
+  ],
+  archaeology: [
+    {y:2015, t:"内容创业",       lime:1, score:62, life:"7y"},
+    {y:2017, t:"知识付费",       lime:1, score:48, life:"5y"},
+    {y:2018, t:"35岁危机",       ice:1,  score:91, life:"长青↗"},
+    {y:2019, t:"FIRE 财务自由",  ice:1,  score:88, life:"长青↗"},
+    {y:2020, t:"远程办公",       pink:1, score:54, life:"周期"},
+    {y:2021, t:"数字游民",       ice:1,  score:79, life:"长青↗"},
+    {y:2022, t:"反内卷",         lime:1, score:71, life:"3y"},
+    {y:2023, t:"超级个体",       ice:1,  score:93, life:"加速↑↑"},
+    {y:2024, t:"个人 IPO",       pink:1, score:42, life:"短热"},
+    {y:2025, t:"AI 原生创业",    ice:1,  score:96, life:"爆发↑↑↑"}
+  ],
+  evolution: {
+    persist: [
+      {n:"反共识开头", d:"\"大家以为 X,其实 Y\" — 跨 10 年仍是高 CTR 结构"},
+      {n:"数据 + 故事配比", d:"3 个数据 + 1 个亲历故事 → 转发率持续 +37%"},
+      {n:"周日晚 21:00 发布", d:"林晓 88% 的爆款都在这个时段"}
+    ],
+    dead: [
+      {n:"10w+ 痛点式标题", d:"\"你以为...其实你已经...\" 已经被读者免疫"},
+      {n:"焦虑营销钩子", d:"2023 起阅读完成率连续下滑"},
+      {n:"长 H1 多冒号", d:"算法降权,移动端折行"}
+    ],
+    revive: [
+      {n:"长文回归", d:"3000+ 字深度文 2025 重新跑赢碎片化"},
+      {n:"创作者自述体", d:"第一人称 + 复盘结构 → 收藏率反弹"},
+      {n:"封面=大字报", d:"极简文字封面 CTR 重新跑赢精致摄影"}
+    ]
+  },
+  opportunities: [
+    {r:"OPP-01", t:"35 岁不是危机,是清算日", why:"长青话题 + 林晓既有基因高度匹配 + 当前微博热度上行 320%。",  kpi:[["阅读 P50","86K"],["互动率","9.2%"],["竞争度","中"],["长尾","47天"]], meta:["公众号","周日21:00","30-40 知识女性"]},
+    {r:"OPP-02", t:"FIRE 中国版:为什么我们存不下钱", why:"FIRE 复活分 88,但中文世界几乎没有"本土化"角度。空白市场。", kpi:[["阅读 P50","68K"],["互动率","11.4%"],["竞争度","低"],["长尾","60天"]], meta:["公众号+知乎","周三12:00","25-35 都市白领"]},
+    {r:"OPP-03", t:"超级个体的天花板,藏在系统里", why:"超级个体话题加速期 + 林晓"反共识 + 数据"基因可命中。",  kpi:[["阅读 P50","112K"],["互动率","8.1%"],["竞争度","中高"],["长尾","38天"]], meta:["知乎+播客","周一8:00","创业者/自由职业"]},
+    {r:"OPP-04", t:"远程办公二次死亡:在家比上班更内卷", why:"远程话题周期性复活,2026 Q3 预测峰值。",            kpi:[["阅读 P50","54K"],["互动率","7.6%"],["竞争度","低"],["长尾","21天"]], meta:["小红书","周五19:00","互联网中层"]},
+    {r:"OPP-05", t:"AI 原生创业者,正在重写内容行业",   why:"2025 爆发期,但林晓基因尚未涉足,先发优势窗口期约 90 天。",  kpi:[["阅读 P50","148K"],["互动率","12.8%"],["竞争度","高"],["长尾","73天"]], meta:["全平台","周二21:00","行业从业 / 投资人"]},
+    {r:"OPP-06", t:"不上班的那两年,我学到的反鸡汤", why:"数字游民长青 + 林晓已有故事素材 + 反鸡汤结构未饱和。",        kpi:[["阅读 P50","72K"],["互动率","10.5%"],["竞争度","低"],["长尾","52天"]], meta:["公众号+小红书","周日21:00","25-32 城市青年"]}
+  ],
+  drafts: {
+    wechat: { meta:"公众号 · 长文 · 预估 3200字 · 周日 21:00 发布",
+      title:"35 岁不是危机,是清算日",
+      paras:[
+        "三十五岁这件事,在中文互联网被讨论了七年。我读了 200 篇高赞回答,发现一个有趣的事实:<span class='hi'>把它叫做"危机"的人,大多数还没到 35 岁。</span>",
+        "真正到了的人,用的是另一个词 —— 清算。",
+        "<b>大家以为 35 岁是一场危机,其实它是一次清算日。</b>所有你 25 岁随手做的选择,都会在这一天集中开账单。",
+        "我整理了 47 位 35-42 岁朋友的对话,发现他们的清算账单上,反复出现三个项目: 一是选错了行业的折旧,二是技能没复利的折旧,三是关系没维护的折旧。这三项加起来,平均要花掉他们未来 5 年的 60% 精力来对冲。"
+      ],
+      badges:["反共识开头","3数据+1故事","数据驱动","理性 + 共情","周日21:00","深度长文"]
+    },
+    xhs: { meta:"小红书 · 图文 9 张 · 预估 880字 · 同日发布",
+      title:"35岁前一定要知道的"清算账单"📒",
+      paras:[
+        "<b>看完这篇,你会重新理解 35 岁。</b>",
+        "❶ 大家以为 35 岁是一场危机,其实它是一次清算日 ✨",
+        "❷ 我访谈了 47 位 35+ 朋友,他们账单上反复出现三笔: <span class='hi'>行业折旧 / 技能折旧 / 关系折旧</span>",
+        "❸ 不是被淘汰,是 25 岁那年的选择,在 35 岁那天集中到期。",
+        "🌿 评论区告诉我,你的"清算账单"上有什么?"
+      ],
+      badges:["反共识开头","emoji 节奏","金句前置","共情结尾","小红书钩子结构"]
+    },
+    podcast: { meta:"播客 · 口播脚本 · 预估 12-15 分钟",
+      title:"EP.47 · 35 岁这件事,不该被叫做危机",
+      paras:[
+        "(开场,语速放慢) 大家好,这是林晓。今天想跟你聊一个我自己也快要面对的事情 ——",
+        "三十五岁。",
+        "(停顿 1.5s) 这两年我读了 200 多篇关于 35 岁的高赞回答,发现一件挺反常识的事: <span class='hi'>把 35 岁叫做"危机"的人,大多数还没到 35 岁。</span>",
+        "而那些真正在 35-42 岁这个区间的朋友,他们用的是另一个词 —— 清算。",
+        "(节奏推进) 接下来这 13 分钟,我会拆开这张清算账单,看看 25 岁那年随手做的选择,是怎么在十年后一次性来收钱的。"
+      ],
+      badges:["口播节奏标注","反共识开头","第一人称代入","数据 + 共情","播客式留白"]
+    }
+  },
+  forecast: {
+    kpi:[
+      ["预期阅读 P50","86K","lime","P90 · 142K"],
+      ["互动率","9.2%","ice","行业均值 3.1%"],
+      ["收藏率","6.8%","pink","Top 5%"],
+      ["生命周期","47 天","amber","均值 5 天"]
+    ],
+    quality: [
+      {l:"信息密度", v:88}, {l:"情绪共振", v:82},
+      {l:"可分享性", v:91}, {l:"长尾搜索", v:76}, {l:"专业可信", v:85}
+    ]
+  }
+};
+
+/* ============= RENDER ============= */
+const $ = (s,p=document)=>p.querySelector(s);
+const h = (tag,attrs={},...children)=>{
+  const el = document.createElement(tag);
+  for(const k in attrs){ if(k==="class") el.className=attrs[k]; else if(k.startsWith("on")) el.addEventListener(k.slice(2).toLowerCase(),attrs[k]); else el.setAttribute(k,attrs[k]); }
+  for(const c of children){ if(c==null) continue; el.append(c.nodeType?c:document.createTextNode(c)); }
+  return el;
+};
+
+/* PIPELINE */
+function renderPipeline(){
+  const wrap = $("#pipeline");
+  wrap.innerHTML = "";
+  DATA.pipeline.forEach((p,i)=>{
+    const c = h("div",{class:"pipe-card", "data-i":i, onclick:()=>setActive(i)},
+      h("div",{class:"pipe-num"}, p.n),
+      h("div",{class:"pipe-name"}, p.name),
+      h("div",{class:"pipe-desc"}, p.desc)
+    );
+    wrap.appendChild(c);
+  });
+}
+
+let activeIdx = 0;
+function setActive(i){
+  activeIdx = i;
+  document.querySelectorAll(".pipe-card").forEach((c,idx)=>c.classList.toggle("active", idx===i));
+  renderAgentPanel(i);
+}
+
+/* AGENT PANEL */
+function renderAgentPanel(i){
+  const p = DATA.pipeline[i];
+  const panel = $("#agentPanel");
+  panel.innerHTML = "";
+  const head = h("div",{class:"agent-head"},
+    h("span",{class:"tag"}, "AGENT " + p.n),
+    h("h3",{}, p.name),
+    h("div",{class:"status"}, "STATUS: ", h("b",{},"● ACTIVE"))
+  );
+  panel.appendChild(head);
+  const body = h("div",{class:"agent-body"});
+  panel.appendChild(body);
+  ({
+    0: renderAgent1, 1: renderAgent2, 2: renderAgent3,
+    3: renderAgent4, 4: renderAgent5, 5: renderAgent6, 6: renderAgent7
+  })[i](body);
+}
+
+/* AGENT 1 */
+function renderAgent1(body){
+  const left = h("div");
+  left.appendChild(h("h4",{},"INPUT · 7 大平台素材聚合"));
+  const grid = h("div",{class:"src-grid"});
+  DATA.sources.forEach(s=>{
+    grid.appendChild(h("div",{class:"src-card"},
+      h("div",{class:"top"}, h("span",{class:"name"},s.name), h("span",{class:"cnt"}, s.cnt + " 篇")),
+      h("div",{class:"bar"}, h("i",{style:`width:${s.pct}%`}))
+    ));
+  });
+  left.appendChild(grid);
+  const right = h("div");
+  right.appendChild(h("h4",{},"OUTPUT · Content Repository"));
+  const stats = h("div",{class:"kpi-grid"});
+  [["总篇数","412"],["平均字数","1,847"],["跨平台一致率","78%"],["最早记录","2023.02"]].forEach(([l,v])=>{
+    stats.appendChild(h("div",{class:"kpi-cell"}, h("div",{class:"l"},l), h("div",{class:"v ice"},v)));
+  });
+  right.appendChild(stats);
+  right.appendChild(h("div",{style:"margin-top:18px; padding:14px; background:var(--bg3); border-left:3px solid var(--ice); font-family:var(--mono); font-size:11px; color:var(--muted); line-height:1.7;"},
+    "✓ 7 平台 OAuth 全量拉取  ✓ 跨平台同主题自动去重  ✓ 评论/互动数据同步入库  ✓ Embedding 向量化并写入共享知识库"
+  ));
+  body.append(left,right);
+}
+
+/* AGENT 2 */
+function renderAgent2(body){
+  const left = h("div");
+  left.appendChild(h("h4",{},"GENOME · 8 维基因雷达"));
+  left.appendChild(buildRadar(DATA.radar));
+  const legend = h("div",{class:"radar-legend"});
+  DATA.radar.forEach(r=>{
+    legend.appendChild(h("div",{class:"item"}, h("span",{},r.a.split(" ")[0]), h("b",{}, Math.round(r.v*100))));
+  });
+  left.appendChild(legend);
+  const right = h("div");
+  right.appendChild(h("h4",{},"招牌金句 · TOP 3"));
+  const ql = h("div",{class:"quote-list"});
+  DATA.quotes.forEach(q=>{
+    ql.appendChild(h("div",{class:"q"}, "「" + q.t + "」", h("small",{}, q.from)));
+  });
+  right.appendChild(ql);
+  body.append(left,right);
+}
+
+function buildRadar(data){
+  const size = 320, cx = size/2, cy = size/2, R = 120, N = data.length;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox",`0 0 ${size} ${size}`);
+  svg.setAttribute("width","100%"); svg.setAttribute("height","340");
+  // grid
+  for(let r=1;r<=4;r++){
+    const poly = document.createElementNS(ns,"polygon");
+    const pts = [];
+    for(let i=0;i<N;i++){
+      const a = -Math.PI/2 + i*2*Math.PI/N;
+      pts.push((cx+Math.cos(a)*R*r/4) + "," + (cy+Math.sin(a)*R*r/4));
+    }
+    poly.setAttribute("points", pts.join(" "));
+    poly.setAttribute("fill","none");
+    poly.setAttribute("stroke","#262B30");
+    poly.setAttribute("stroke-width","1");
+    svg.appendChild(poly);
+  }
+  // axes + labels
+  for(let i=0;i<N;i++){
+    const a = -Math.PI/2 + i*2*Math.PI/N;
+    const x2 = cx+Math.cos(a)*R, y2 = cy+Math.sin(a)*R;
+    const line = document.createElementNS(ns,"line");
+    line.setAttribute("x1",cx); line.setAttribute("y1",cy);
+    line.setAttribute("x2",x2); line.setAttribute("y2",y2);
+    line.setAttribute("stroke","#262B30");
+    svg.appendChild(line);
+    const lx = cx+Math.cos(a)*(R+22), ly = cy+Math.sin(a)*(R+22);
+    const t = document.createElementNS(ns,"text");
+    t.setAttribute("x",lx); t.setAttribute("y",ly+4);
+    t.setAttribute("text-anchor","middle");
+    t.setAttribute("font-family","ui-monospace,SF Mono,monospace");
+    t.setAttribute("font-size","10");
+    t.setAttribute("fill","#8A9199");
+    t.textContent = data[i].a.split(" ")[0];
+    svg.appendChild(t);
+  }
+  // data polygon
+  const dPoly = document.createElementNS(ns,"polygon");
+  const dPts = data.map((d,i)=>{
+    const a = -Math.PI/2 + i*2*Math.PI/N;
+    return (cx+Math.cos(a)*R*d.v) + "," + (cy+Math.sin(a)*R*d.v);
+  }).join(" ");
+  dPoly.setAttribute("points",dPts);
+  dPoly.setAttribute("fill","rgba(196,242,92,0.25)");
+  dPoly.setAttribute("stroke","#C4F25C");
+  dPoly.setAttribute("stroke-width","2");
+  svg.appendChild(dPoly);
+  // dots
+  data.forEach((d,i)=>{
+    const a = -Math.PI/2 + i*2*Math.PI/N;
+    const c = document.createElementNS(ns,"circle");
+    c.setAttribute("cx",cx+Math.cos(a)*R*d.v);
+    c.setAttribute("cy",cy+Math.sin(a)*R*d.v);
+    c.setAttribute("r","4");
+    c.setAttribute("fill","#C4F25C");
+    svg.appendChild(c);
+  });
+  const wrap = h("div",{class:"radar-wrap"});
+  wrap.appendChild(svg);
+  return wrap;
+}
+
+/* AGENT 3 */
+function renderAgent3(body){
+  const left = h("div");
+  left.appendChild(h("h4",{},"TIMELINE · 全网话题考古 2015 → 2026"));
+  const tl = h("div",{class:"timeline"});
+  const axis = h("div",{class:"axis"});
+  const min = 2015, max = 2026, span = max-min;
+  DATA.archaeology.forEach(a=>{
+    const left = ((a.y-min)/span*100) + "%";
+    const cls = a.lime?"lime":(a.ice?"ice":"pink");
+    axis.appendChild(h("div",{class:"label", style:"left:"+left+";color:var(--"+cls+")"}, a.t));
+    axis.appendChild(h("div",{class:"bubble "+cls, style:"left:"+left+";", title:a.t+" · "+a.life}));
+    axis.appendChild(h("div",{class:"year", style:"left:"+left+";"}, a.y));
+  });
+  tl.appendChild(axis);
+  left.appendChild(tl);
+  const right = h("div");
+  right.appendChild(h("h4",{},"REVIVAL SCORE · 复活分排行"));
+  const list = h("div",{class:"archaeo-list"});
+  [...DATA.archaeology].sort((a,b)=>b.score-a.score).slice(0,8).forEach(a=>{
+    list.appendChild(h("div",{class:"row"},
+      h("div",{class:"t"}, a.t),
+      h("div",{class:"score"}, a.score),
+      h("div",{class:"life"}, a.life)
+    ));
+  });
+  right.appendChild(list);
+  body.append(left,right);
+}
+
+/* AGENT 4 */
+function renderAgent4(body){
+  body.style.gridTemplateColumns = "1fr";
+  const wrap = h("div");
+  wrap.appendChild(h("h4",{},"EVOLUTION · 规律演化三视角"));
+  const grid = h("div",{class:"evo-grid"});
+  [
+    {cls:"persist", title:"▲ 仍在生效", items: DATA.evolution.persist},
+    {cls:"dead",    title:"▼ 已经失效", items: DATA.evolution.dead},
+    {cls:"revive",  title:"↻ 正在重生", items: DATA.evolution.revive}
+  ].forEach(col=>{
+    const c = h("div",{class:"evo-col "+col.cls}, h("h5",{}, col.title));
+    col.items.forEach(it=> c.appendChild(h("div",{class:"item"}, h("div",{class:"name"}, it.n), h("div",{class:"desc"}, it.d))));
+    grid.appendChild(c);
+  });
+  wrap.appendChild(grid);
+  body.appendChild(wrap);
+}
+
+/* AGENT 5 */
+function renderAgent5(body){
+  body.style.gridTemplateColumns = "1fr";
+  const wrap = h("div");
+  wrap.appendChild(h("h4",{},"OPPORTUNITY MAP · 未来 12 个月 · 6 个高潜选题"));
+  const g = h("div",{class:"opp-grid"});
+  DATA.opportunities.forEach(o=>{
+    const c = h("div",{class:"opp-card"});
+    c.appendChild(h("div",{class:"rank"}, o.r));
+    c.appendChild(h("h4",{}, o.t));
+    c.appendChild(h("div",{class:"why"}, o.why));
+    const k = h("div",{class:"kpi"});
+    o.kpi.forEach(([l,v])=> k.appendChild(h("span",{}, l + " · ", h("b",{}, v))));
+    c.appendChild(k);
+    const m = h("div",{class:"meta"});
+    o.meta.forEach(t=> m.appendChild(h("i",{}, t)));
+    c.appendChild(m);
+    g.appendChild(c);
+  });
+  wrap.appendChild(g);
+  body.appendChild(wrap);
+}
+
+/* AGENT 6 */
+let curTab = "wechat";
+function renderAgent6(body){
+  body.style.gridTemplateColumns = "1fr";
+  const wrap = h("div");
+  wrap.appendChild(h("h4",{},"CREATOR · 按基因生成的多平台版本"));
+  const tabs = h("div",{class:"tabs"});
+  [["wechat","公众号 · 长文"],["xhs","小红书 · 图文"],["podcast","播客 · 口播"]].forEach(([k,n])=>{
+    tabs.appendChild(h("button",{class: curTab===k?"active":"", onclick:()=>{ curTab=k; renderAgentPanel(5); }}, n));
+  });
+  wrap.appendChild(tabs);
+  const d = DATA.drafts[curTab];
+  const draft = h("div",{class:"draft"});
+  draft.appendChild(h("div",{class:"meta"}, d.meta));
+  draft.appendChild(h("h4",{}, d.title));
+  d.paras.forEach(p=>{
+    const para = document.createElement("p");
+    para.innerHTML = p;
+    draft.appendChild(para);
+  });
+  const badges = h("div",{class:"genome-badges"});
+  d.badges.forEach(b=> badges.appendChild(h("span",{}, b)));
+  draft.appendChild(badges);
+  wrap.appendChild(draft);
+  body.appendChild(wrap);
+}
+
+/* AGENT 7 */
+function renderAgent7(body){
+  const left = h("div");
+  left.appendChild(h("h4",{},"FORECAST · KPI 预测"));
+  const kg = h("div",{class:"kpi-grid"});
+  DATA.forecast.kpi.forEach(([l,v,c,r])=>{
+    kg.appendChild(h("div",{class:"kpi-cell"},
+      h("div",{class:"l"}, l),
+      h("div",{class:"v "+c}, v),
+      h("div",{class:"r"}, r)
+    ));
+  });
+  left.appendChild(kg);
+  // decay curve
+  left.appendChild(h("h4",{style:"margin-top:24px"},"长尾衰减曲线 · 60 天"));
+  left.appendChild(buildDecay());
+
+  const right = h("div");
+  right.appendChild(h("h4",{},"QUALITY · 内容质量五维"));
+  right.appendChild(buildQuality(DATA.forecast.quality));
+  body.append(left,right);
+}
+
+function buildDecay(){
+  const ns = "http://www.w3.org/2000/svg";
+  const W = 460, H = 180;
+  const svg = document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.setAttribute("width","100%"); svg.setAttribute("height","200");
+  // grid
+  for(let i=0;i<=4;i++){
+    const y = 20 + i*35;
+    const ln = document.createElementNS(ns,"line");
+    ln.setAttribute("x1",20); ln.setAttribute("x2",W-10);
+    ln.setAttribute("y1",y); ln.setAttribute("y2",y);
+    ln.setAttribute("stroke","#262B30"); ln.setAttribute("stroke-dasharray","2 4");
+    svg.appendChild(ln);
+  }
+  // curve
+  const pts = [];
+  for(let d=0;d<=60;d+=2){
+    const x = 20 + (d/60)*(W-30);
+    const v = Math.exp(-d/22) * 0.85 + 0.05*Math.sin(d/4);
+    const y = 20 + (1-v)*140;
+    pts.push([x,y]);
+  }
+  // area
+  const area = document.createElementNS(ns,"path");
+  let dStr = `M ${pts[0][0]} ${H-10} L ` + pts.map(p=>p.join(",")).join(" L ") + ` L ${pts[pts.length-1][0]} ${H-10} Z`;
+  area.setAttribute("d", dStr);
+  area.setAttribute("fill","rgba(196,242,92,0.12)");
+  svg.appendChild(area);
+  const path = document.createElementNS(ns,"path");
+  path.setAttribute("d","M " + pts.map(p=>p.join(",")).join(" L "));
+  path.setAttribute("fill","none"); path.setAttribute("stroke","#C4F25C"); path.setAttribute("stroke-width","2");
+  svg.appendChild(path);
+  // labels
+  ["D0","D15","D30","D45","D60"].forEach((l,i)=>{
+    const x = 20 + i*(W-30)/4;
+    const t = document.createElementNS(ns,"text");
+    t.setAttribute("x",x); t.setAttribute("y",H-2);
+    t.setAttribute("text-anchor","middle"); t.setAttribute("fill","#5B6168");
+    t.setAttribute("font-size","9"); t.setAttribute("font-family","ui-monospace,monospace");
+    t.textContent = l; svg.appendChild(t);
+  });
+  return svg;
+}
+
+function buildQuality(data){
+  const ns = "http://www.w3.org/2000/svg";
+  const size = 260, cx = size/2, cy = size/2, R = 90;
+  const svg = document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox",`0 0 ${size} ${size}`);
+  svg.setAttribute("width","100%"); svg.setAttribute("height","280");
+  // ring
+  const N = data.length;
+  let startA = -Math.PI/2;
+  const total = data.reduce((a,b)=>a+b.v,0);
+  const colors = ["#C4F25C","#7DD3FC","#F472B6","#FBBF24","#A78BFA"];
+  data.forEach((d,i)=>{
+    const slice = (d.v/total) * Math.PI*2;
+    const x1 = cx + Math.cos(startA)*R, y1 = cy + Math.sin(startA)*R;
+    const x2 = cx + Math.cos(startA+slice)*R, y2 = cy + Math.sin(startA+slice)*R;
+    const large = slice>Math.PI?1:0;
+    const path = document.createElementNS(ns,"path");
+    path.setAttribute("d",`M ${cx} ${cy} L ${x1} ${y1} A ${R} ${R} 0 ${large} 1 ${x2} ${y2} Z`);
+    path.setAttribute("fill", colors[i%colors.length]);
+    path.setAttribute("opacity","0.85");
+    path.setAttribute("stroke","#0B0D0C");
+    path.setAttribute("stroke-width","2");
+    svg.appendChild(path);
+    startA += slice;
+  });
+  // inner mask
+  const inner = document.createElementNS(ns,"circle");
+  inner.setAttribute("cx",cx); inner.setAttribute("cy",cy); inner.setAttribute("r",R*0.6);
+  inner.setAttribute("fill","#13161A");
+  svg.appendChild(inner);
+  // center text
+  const t1 = document.createElementNS(ns,"text");
+  t1.setAttribute("x",cx); t1.setAttribute("y",cy-2); t1.setAttribute("text-anchor","middle");
+  t1.setAttribute("font-family","ui-serif,Songti SC,serif"); t1.setAttribute("font-size","36");
+  t1.setAttribute("fill","#C4F25C"); t1.textContent = "84";
+  svg.appendChild(t1);
+  const t2 = document.createElementNS(ns,"text");
+  t2.setAttribute("x",cx); t2.setAttribute("y",cy+18); t2.setAttribute("text-anchor","middle");
+  t2.setAttribute("font-family","ui-monospace,monospace"); t2.setAttribute("font-size","9");
+  t2.setAttribute("fill","#8A9199"); t2.setAttribute("letter-spacing","2"); t2.textContent = "OVERALL QUALITY";
+  svg.appendChild(t2);
+  // legend
+  const wrap = h("div",{style:"display:flex; flex-direction:column; align-items:center;"});
+  wrap.appendChild(svg);
+  const lg = h("div",{style:"display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; width:100%;"});
+  data.forEach((d,i)=>{
+    lg.appendChild(h("div",{style:"display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10px;"},
+      h("span",{style:`width:8px; height:8px; background:${colors[i%colors.length]}; border-radius:2px;`}),
+      h("span",{style:"flex:1; color:var(--muted);"}, d.l),
+      h("b",{style:"color:var(--lime);"}, d.v)
+    ));
+  });
+  wrap.appendChild(lg);
+  return wrap;
+}
+
+/* ============= AUTO DEMO ============= */
+let autoTimer = null;
+$("#autoBtn").addEventListener("click", ()=>{
+  if(autoTimer){ clearInterval(autoTimer); autoTimer=null; $("#autoBtn").textContent="▶ 自动演示"; return; }
+  $("#autoBtn").textContent="■ 停止演示";
+  let i = 0;
+  setActive(0);
+  document.getElementById("agent").scrollIntoView({behavior:"smooth",block:"start"});
+  autoTimer = setInterval(()=>{
+    i = (i+1) % 7;
+    setActive(i);
+    if(i===0){ clearInterval(autoTimer); autoTimer=null; $("#autoBtn").textContent="▶ 自动演示"; }
+  }, 3500);
+});
+
+/* nav active */
+document.querySelectorAll('[data-nav]').forEach(a=>{
+  a.addEventListener('click',()=>{
+    document.querySelectorAll('[data-nav]').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    const id = a.getAttribute('data-nav');
+    document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
+
+/* boot */
+renderPipeline();
+setActive(0);
+console.log("[Content Genome] boot OK · 7 agents loaded · knowledge base shared");
+</script>
+</body>
+</html>
